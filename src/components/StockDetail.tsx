@@ -1,14 +1,48 @@
 import { Stock } from '@/data/stocks';
 import PredictionBadge from './PredictionBadge';
-import { TrendingUp, TrendingDown, BarChart3, Target, Brain, ShoppingCart } from 'lucide-react';
+import { TrendingUp, TrendingDown, BarChart3, Target, Brain, ShoppingCart, Bookmark } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 
 interface StockDetailProps {
   stock: Stock;
+  onTrade?: (type: 'BUY' | 'SELL') => void;
 }
 
-const StockDetail = ({ stock }: StockDetailProps) => {
+const StockDetail = ({ stock, onTrade }: StockDetailProps) => {
   const isPositive = stock.change >= 0;
   const upside = ((stock.targetPrice - stock.price) / stock.price) * 100;
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [inWatchlist, setInWatchlist] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.from('watchlist').select('id').eq('user_id', user.id).eq('stock_symbol', stock.symbol).maybeSingle()
+      .then(({ data }) => setInWatchlist(!!data));
+  }, [user, stock.symbol]);
+
+  const toggleWatchlist = async () => {
+    if (!user) { navigate('/auth'); return; }
+    if (inWatchlist) {
+      await supabase.from('watchlist').delete().eq('user_id', user.id).eq('stock_symbol', stock.symbol);
+      setInWatchlist(false);
+      toast({ title: 'Removed from watchlist' });
+    } else {
+      await supabase.from('watchlist').insert({ user_id: user.id, stock_symbol: stock.symbol });
+      setInWatchlist(true);
+      toast({ title: 'Added to watchlist' });
+    }
+  };
+
+  const handleTrade = () => {
+    if (!user) { navigate('/auth'); return; }
+    onTrade?.(stock.prediction === 'SELL' ? 'SELL' : 'BUY');
+  };
 
   return (
     <div className="glass-card p-6 space-y-6 sticky top-24">
@@ -20,7 +54,12 @@ const StockDetail = ({ stock }: StockDetailProps) => {
           </div>
           <p className="text-sm text-muted-foreground">{stock.name}</p>
         </div>
-        <PredictionBadge prediction={stock.prediction} confidence={stock.confidence} />
+        <div className="flex items-center gap-2">
+          <button onClick={toggleWatchlist} className="p-2 rounded-lg hover:bg-secondary transition-colors">
+            <Bookmark className={`h-4 w-4 ${inWatchlist ? 'fill-primary text-primary' : 'text-muted-foreground'}`} />
+          </button>
+          <PredictionBadge prediction={stock.prediction} confidence={stock.confidence} />
+        </div>
       </div>
 
       <div>
@@ -38,32 +77,17 @@ const StockDetail = ({ stock }: StockDetailProps) => {
       <div className="grid grid-cols-2 gap-3">
         <InfoTile icon={<BarChart3 className="h-4 w-4 text-primary" />} label="Volume" value={stock.volume} />
         <InfoTile icon={<Target className="h-4 w-4 text-primary" />} label="Market Cap" value={stock.marketCap} />
-        <InfoTile
-          icon={<Brain className="h-4 w-4 text-primary" />}
-          label="ML Target"
-          value={`₹${stock.targetPrice.toLocaleString('en-IN')}`}
-        />
-        <InfoTile
-          icon={<TrendingUp className="h-4 w-4 text-primary" />}
-          label="Upside"
-          value={`${upside >= 0 ? '+' : ''}${upside.toFixed(1)}%`}
-          valueClass={upside >= 0 ? 'text-gain' : 'text-loss'}
-        />
+        <InfoTile icon={<Brain className="h-4 w-4 text-primary" />} label="ML Target" value={`₹${stock.targetPrice.toLocaleString('en-IN')}`} />
+        <InfoTile icon={<TrendingUp className="h-4 w-4 text-primary" />} label="Upside" value={`${upside >= 0 ? '+' : ''}${upside.toFixed(1)}%`} valueClass={upside >= 0 ? 'text-gain' : 'text-loss'} />
       </div>
 
-      {/* Confidence meter */}
       <div>
         <div className="flex justify-between text-xs mb-2">
-          <span className="text-muted-foreground flex items-center gap-1">
-            <Brain className="h-3 w-3" /> Model Confidence
-          </span>
+          <span className="text-muted-foreground flex items-center gap-1"><Brain className="h-3 w-3" /> Model Confidence</span>
           <span className="font-mono font-semibold text-foreground">{stock.confidence}%</span>
         </div>
         <div className="h-2 bg-secondary rounded-full overflow-hidden">
-          <div
-            className="h-full rounded-full transition-all duration-700 bg-primary"
-            style={{ width: `${stock.confidence}%` }}
-          />
+          <div className="h-full rounded-full transition-all duration-700 bg-primary" style={{ width: `${stock.confidence}%` }} />
         </div>
       </div>
 
@@ -71,7 +95,10 @@ const StockDetail = ({ stock }: StockDetailProps) => {
         <p className="text-xs text-muted-foreground">Sector: <span className="text-foreground">{stock.sector}</span></p>
       </div>
 
-      <button className="w-full py-3 rounded-lg bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity glow-primary">
+      <button
+        onClick={handleTrade}
+        className="w-full py-3 rounded-lg bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity glow-primary"
+      >
         <ShoppingCart className="h-4 w-4" />
         Trade {stock.symbol}
       </button>
@@ -79,17 +106,7 @@ const StockDetail = ({ stock }: StockDetailProps) => {
   );
 };
 
-const InfoTile = ({
-  icon,
-  label,
-  value,
-  valueClass = 'text-foreground',
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  valueClass?: string;
-}) => (
+const InfoTile = ({ icon, label, value, valueClass = 'text-foreground' }: { icon: React.ReactNode; label: string; value: string; valueClass?: string }) => (
   <div className="bg-secondary/50 rounded-lg p-3">
     <div className="flex items-center gap-1.5 mb-1">
       {icon}
