@@ -4,18 +4,25 @@ import MarketOverview from '@/components/MarketOverview';
 import StockTable from '@/components/StockTable';
 import StockDetail from '@/components/StockDetail';
 import TopPicks from '@/components/TopPicks';
+import TradeDialog from '@/components/TradeDialog';
 import { Stock, indianStocks } from '@/data/stocks';
 import { Brain, TrendingUp, Shield } from 'lucide-react';
 
 const Index = () => {
   const [selectedStock, setSelectedStock] = useState<Stock>(indianStocks[0]);
+  const [tradeOpen, setTradeOpen] = useState(false);
+  const [tradeType, setTradeType] = useState<'BUY' | 'SELL'>('BUY');
+
+  const handleTrade = (type: 'BUY' | 'SELL') => {
+    setTradeType(type);
+    setTradeOpen(true);
+  };
 
   return (
     <div className="min-h-screen bg-background gradient-mesh">
       <Header />
 
       <main className="container mx-auto px-4 sm:px-6 py-6 space-y-6">
-        {/* Hero strip */}
         <div className="glass-card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-foreground mb-1">
@@ -32,20 +39,25 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Market indices */}
         <MarketOverview />
 
-        {/* Main content */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             <StockTable onSelectStock={setSelectedStock} selectedSymbol={selectedStock?.symbol} />
           </div>
           <div className="space-y-6">
-            <StockDetail stock={selectedStock} />
+            <StockDetail stock={selectedStock} onTrade={handleTrade} />
             <TopPicks onSelectStock={setSelectedStock} />
           </div>
         </div>
       </main>
+
+      <TradeDialog
+        stock={selectedStock}
+        open={tradeOpen}
+        onOpenChange={setTradeOpen}
+        defaultType={tradeType}
+      />
     </div>
   );
 };

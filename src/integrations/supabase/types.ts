@@ -14,7 +14,78 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      portfolio_trades: {
+        Row: {
+          id: string
+          price: number
+          quantity: number
+          stock_symbol: string
+          trade_at: string
+          trade_type: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          price: number
+          quantity: number
+          stock_symbol: string
+          trade_at?: string
+          trade_type: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          price?: number
+          quantity?: number
+          stock_symbol?: string
+          trade_at?: string
+          trade_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          name: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id: string
+          name?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string | null
+        }
+        Relationships: []
+      }
+      watchlist: {
+        Row: {
+          added_at: string
+          id: string
+          stock_symbol: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          id?: string
+          stock_symbol: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          id?: string
+          stock_symbol?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
