@@ -1,23 +1,24 @@
-import { indianStocks, Stock } from '@/data/stocks';
+import { Stock } from '@/data/stocks';
 import PredictionBadge from './PredictionBadge';
 import MiniChart from './MiniChart';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { useState } from 'react';
 
 interface StockTableProps {
+  stocks: Stock[];
   onSelectStock: (stock: Stock) => void;
   selectedSymbol?: string;
 }
 
-const StockTable = ({ onSelectStock, selectedSymbol }: StockTableProps) => {
+const StockTable = ({ stocks, onSelectStock, selectedSymbol }: StockTableProps) => {
   const [filter, setFilter] = useState<'ALL' | 'BUY' | 'SELL' | 'HOLD'>('ALL');
 
-  const filtered = filter === 'ALL' ? indianStocks : indianStocks.filter(s => s.prediction === filter);
+  const filtered = filter === 'ALL' ? stocks : stocks.filter(s => s.prediction === filter);
 
   return (
     <div className="glass-card overflow-hidden">
       <div className="p-4 border-b border-border/50 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-foreground">ML Predictions</h2>
+        <h2 className="text-lg font-semibold text-foreground">AI Predictions</h2>
         <div className="flex gap-1">
           {(['ALL', 'BUY', 'SELL', 'HOLD'] as const).map((f) => (
             <button
