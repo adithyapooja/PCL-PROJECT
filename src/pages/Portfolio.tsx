@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { indianStocks, Stock } from '@/data/stocks';
+import { Stock } from '@/data/stocks';
+import { useStockData } from '@/hooks/useStockData';
 import Header from '@/components/Header';
 import TradeDialog from '@/components/TradeDialog';
 import { Bookmark, BookmarkCheck, TrendingUp, TrendingDown, Trash2 } from 'lucide-react';
@@ -24,6 +25,7 @@ interface Trade {
 
 const Portfolio = () => {
   const { user } = useAuth();
+  const { stocks: liveStocks } = useStockData();
   const { toast } = useToast();
   const [watchlist, setWatchlist] = useState<WatchlistItem[]>([]);
   const [trades, setTrades] = useState<Trade[]>([]);
@@ -49,7 +51,7 @@ const Portfolio = () => {
     toast({ title: 'Removed from watchlist' });
   };
 
-  const getStockData = (symbol: string) => indianStocks.find(s => s.symbol === symbol);
+  const getStockData = (symbol: string) => liveStocks.find(s => s.symbol === symbol);
 
   // Compute holdings from trades
   const holdings = trades.reduce<Record<string, { qty: number; avgPrice: number; totalInvested: number }>>((acc, t) => {

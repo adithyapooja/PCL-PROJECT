@@ -1,1 +1,7 @@
 project_id = "skhxqxoxoygjweesrjmi"
+
+[functions.fetch-stock-prices]
+verify_jwt = false
+
+[functions.analyze-stocks]
+verify_jwt = false
