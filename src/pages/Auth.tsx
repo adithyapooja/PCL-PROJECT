@@ -25,7 +25,8 @@ const Auth = () => {
       if (error) {
         toast({ title: 'Sign up failed', description: error.message, variant: 'destructive' });
       } else {
-        toast({ title: 'Check your email', description: 'We sent you a verification link.' });
+        toast({ title: 'Account created!', description: 'You are now signed in.' });
+        navigate('/');
       }
     } else {
       const { error } = await signIn(email, password);
