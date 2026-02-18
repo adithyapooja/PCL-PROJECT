@@ -57,7 +57,7 @@ const Index = () => {
                 AI Signals
               </Button>
             </div>
-            <Stat icon={<Brain className="h-4 w-4 text-primary" />} label="AI Model" value="Gemini" />
+            <Stat icon={<Brain className="h-4 w-4 text-primary" />} label="AI Model" value="predictAI" />
             <Stat icon={<TrendingUp className="h-4 w-4 text-gain" />} label="Data" value="Live" />
             <Stat icon={<Shield className="h-4 w-4 text-hold" />} label="Stocks" value={`${stocks.length}`} />
           </div>
