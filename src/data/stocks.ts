@@ -13,6 +13,7 @@ export interface Stock {
   confidence: number;
   targetPrice: number;
   historicalPrices: number[];
+  reasoning?: string;
 }
 
 export const indianStocks: Stock[] = [
