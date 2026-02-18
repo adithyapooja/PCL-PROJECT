@@ -85,6 +85,7 @@ export function useStockData() {
         prediction: pred?.prediction || fallback?.prediction || 'HOLD',
         confidence: pred?.confidence || fallback?.confidence || 50,
         targetPrice: pred?.targetPrice || fallback?.targetPrice || ls.price,
+        reasoning: pred?.reasoning || fallback?.reasoning,
       };
     });
   }, []);

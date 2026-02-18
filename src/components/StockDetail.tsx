@@ -1,6 +1,6 @@
 import { Stock } from '@/data/stocks';
 import PredictionBadge from './PredictionBadge';
-import { TrendingUp, TrendingDown, BarChart3, Target, Brain, ShoppingCart, Bookmark } from 'lucide-react';
+import { TrendingUp, TrendingDown, BarChart3, Target, Brain, ShoppingCart, Bookmark, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -19,6 +19,7 @@ const StockDetail = ({ stock, onTrade }: StockDetailProps) => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [inWatchlist, setInWatchlist] = useState(false);
+  const [reasoningOpen, setReasoningOpen] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -89,6 +90,28 @@ const StockDetail = ({ stock, onTrade }: StockDetailProps) => {
         <div className="h-2 bg-secondary rounded-full overflow-hidden">
           <div className="h-full rounded-full transition-all duration-700 bg-primary" style={{ width: `${stock.confidence}%` }} />
         </div>
+      </div>
+
+      {/* predictAI Reasoning expandable */}
+      <div className="rounded-lg border border-border/50 overflow-hidden">
+        <button
+          onClick={() => setReasoningOpen(o => !o)}
+          className="w-full flex items-center justify-between px-4 py-3 bg-secondary/30 hover:bg-secondary/60 transition-colors text-left"
+        >
+          <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            predictAI Reasoning
+          </span>
+          {reasoningOpen ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />}
+        </button>
+        {reasoningOpen && (
+          <div className="px-4 py-3 bg-secondary/10 text-xs text-muted-foreground leading-relaxed border-t border-border/30">
+            {stock.reasoning
+              ? stock.reasoning
+              : <span className="italic">No reasoning available. Click "AI Signals" to generate fresh predictions.</span>
+            }
+          </div>
+        )}
       </div>
 
       <div className="space-y-2">
